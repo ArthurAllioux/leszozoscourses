@@ -1,0 +1,42 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma/client"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Recipe {
+  id          Int                @id @default(autoincrement())
+  title       String
+  image       String?
+  servings    Int                @default(4)
+  createdAt   DateTime           @default(now())
+  ingredients RecipeIngredient[]
+}
+
+model Ingredient {
+  id        Int                @id @default(autoincrement())
+  name      String             @unique
+  createdAt DateTime           @default(now())
+  recipes   RecipeIngredient[]
+}
+
+model RecipeIngredient {
+  id       Int     @id @default(autoincrement())
+  quantity Float
+  unit     String? // "g", "ml", "pièce" — null si sans unité
+
+  recipe       Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  recipeId     Int
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id])
+  ingredientId Int
+
+  @@unique([recipeId, ingredientId])
+}
